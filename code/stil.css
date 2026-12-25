@@ -1,0 +1,19 @@
+/*
+ * Nur, was das Stylesheet des Cockpits nicht hat. Keine festen Farben: Die Seite folgt Hell und Dunkel.
+ */
+.notizen-zeile {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding: 0.875rem 1.125rem;
+}
+
+.notizen-titel {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.notizen-leise {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}

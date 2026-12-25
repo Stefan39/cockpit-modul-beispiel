@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=node_modules/@stefan39/cockpit/schema/cockpit-modul.schema.json
+#
+# Modul „Notizen“: das Beispiel für Module mit eigenem Code. Die Liste mit Detailseite zeigt das Cockpit selbst aus der View
+# `notizen.v_modul_notizen` (`ansicht`), Schreiben und Ablegen macht der Code des Moduls (`code`). Felder: Modul-Manifest
+# im Kern (`docs/modul-manifest.md`).
+manifest: 1
+kennung: notizen
+name: Notizen
+version: 0.1.0
+lizenz: Apache-2.0
+herausgeber: "Stefan Jacomeit"
+quelle: "git+https://github.com/Stefan39/cockpit-modul-beispiel.git"
+# Ab 2.11.0 lädt das Cockpit Modulcode.
+kern: ">=2.11.0"
+art: fach
+gruppe:
+  kennung: notizen
+  name: Notizen
+menue:
+  # Führt auf die Seite des Codes, nicht auf die Liste des Kerns: dort wird auch geschrieben.
+  - kennung: notizen
+    text: Notizen
+    pfad: /module/notizen/seiten
+widgets: []
+einstellungen:
+  # Ein Typ `zahl` kennt keine Grenzen: die Spanne steht im Text und wird im Code durchgesetzt (`src/pruefen.ts`).
+  - kennung: hoechstlaenge
+    label: "Höchste Länge einer Notiz (Zeichen, 50 bis 5000)"
+    typ: zahl
+    standard: 500
+rechte:
+  - kennung: pflegen
+    name: Notizen pflegen
+    beschreibung: Notizen anlegen und ablegen.
+agenten: []
+ereignisse:
+  - kennung: notiz-angelegt
+    name: Neue Notiz
+    schwere: info
+ansicht:
+  kennung: notizen
+  art: fach
+  menuename: Notizen
+  ansicht: liste-detail
+  view: v_modul_notizen
+  spalten:
+    - { name: titel, label: "Titel" }
+    - { name: angelegt_von, label: "Angelegt von" }
+    - { name: angelegt_am, label: "Angelegt am", format: zeitpunkt }
+    - { name: text, label: "Notiz", format: langtext }
+  rollen: [betriebs_admin, betrieb_mitarbeiter]
+  eingriffe: []
+  fach: { schema: notizen, mindestens: 1 }
+  # Die Pflichtspalte `status` braucht eine Notiz nicht: sie ist immer grün und heißt so.
+  statuswoerter: { gruen: "Notiert" }
+code:
+  api: 1
+  einstieg: code/index.mjs
+  ansichten: code/ansichten
+  stil: code/stil.css
