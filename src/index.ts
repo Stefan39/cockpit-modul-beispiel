@@ -9,11 +9,12 @@ import { eingabeLesen, eingabePruefen, hoechstlaenge, nummer, TITEL_HOECHSTENS, 
 import { notizAblegen, notizAnlegen, notizenLesen, ZEILEN_HOECHSTENS } from './speicher.js';
 
 /** Nur diese Texte zeigt die Seite; aus der Adresse kommt allein der Schlüssel. */
-const HINWEISE: Readonly<Record<string, string>> = {
-  angelegt: 'Die Notiz ist gespeichert.',
-  abgelegt: 'Die Notiz ist abgelegt.',
-  schon: 'Diese Notiz gibt es nicht, oder sie ist schon abgelegt.',
-};
+// Eine `Map`, kein Objekt: `?hinweis=constructor` oder `__proto__` darf nichts finden.
+const HINWEISE: ReadonlyMap<string, string> = new Map([
+  ['angelegt', 'Die Notiz ist gespeichert.'],
+  ['abgelegt', 'Die Notiz ist abgelegt.'],
+  ['schon', 'Diese Notiz gibt es nicht, oder sie ist schon abgelegt.'],
+]);
 
 const zeitpunkt = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' });
 
@@ -53,12 +54,15 @@ async function protokollieren(kern: KernApi, satz: string): Promise<void> {
 
 /**
  * Ereignis und Protokoll nach dem Speichern. Scheitert das Ereignis, bleibt die Notiz: Ein Fehler würde zum erneuten
- * Absenden verleiten. Ein Modul hat kein Log, deshalb steht es im Protokoll.
+ * Absenden verleiten. Lässt sich das Ereignis nicht speichern, steht der Fehler schon im Log des Cockpits; der Satz im
+ * Protokoll hält fest, welche Notiz es traf (ein Modul selbst kann nicht ins Log schreiben).
+ *
+ * Das Ereignis trägt nur die Nummer: Ereignisse bleiben wie das Protokoll für immer, also kein Freitext ohne Not.
  */
-async function angelegtMelden(kern: KernApi, id: string, titel: string): Promise<void> {
+async function angelegtMelden(kern: KernApi, id: string): Promise<void> {
   let zusatz = '';
   try {
-    await kern.ereignis('notiz-angelegt', { nummer: Number(id), titel });
+    await kern.ereignis('notiz-angelegt', { nummer: Number(id) });
   } catch {
     zusatz = ', Ereignis nicht gemeldet';
   }
@@ -72,7 +76,7 @@ async function anlegen({ formular, konto }: ModulAnfrage, kern: KernApi): Promis
     // Keine Weiterleitung: So bleibt die Eingabe erhalten.
     return seite(kern, { eingabe, fehler });
   }
-  await angelegtMelden(kern, await notizAnlegen(kern.db, eingabe, konto.name), eingabe.titel);
+  await angelegtMelden(kern, await notizAnlegen(kern.db, eingabe, konto.name));
   return { art: 'weiter', pfad: '/?hinweis=angelegt' };
 }
 
@@ -90,7 +94,7 @@ async function ablegen({ parameter, konto }: ModulAnfrage, kern: KernApi): Promi
 
 export default modul({
   routen: [
-    { methode: 'GET', pfad: '/', bearbeiten: (anfrage, kern) => seite(kern, { hinweis: HINWEISE[anfrage.abfrage['hinweis'] ?? ''] }) },
+    { methode: 'GET', pfad: '/', bearbeiten: (anfrage, kern) => seite(kern, { hinweis: HINWEISE.get(anfrage.abfrage['hinweis'] ?? '') }) },
     { methode: 'POST', pfad: '/', recht: 'pflegen', bearbeiten: anlegen },
     { methode: 'POST', pfad: '/:id/ablegen', recht: 'pflegen', bearbeiten: ablegen },
   ],

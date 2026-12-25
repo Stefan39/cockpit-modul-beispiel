@@ -15,8 +15,8 @@ Unter **Verwaltung → Module → Einrichten**: **Höchste Länge einer Notiz**,
 
 ## Meldungen
 
-Jede neue Notiz löst das Ereignis **Neue Notiz** aus (Stufe „info“). Mit ihm werden Nummer und **Titel** gespeichert:
-Schreiben Sie nichts Vertrauliches in den Titel. Im Protokoll stehen nur Nummer und Konto, nie der Inhalt.
+Jede neue Notiz löst das Ereignis **Neue Notiz** aus (Stufe „info“). Das Ereignis enthält nur die Nummer der Notiz. Auch im
+Protokoll stehen nur Nummer und Konto, nie Titel oder Text.
 
 ## Daten
 

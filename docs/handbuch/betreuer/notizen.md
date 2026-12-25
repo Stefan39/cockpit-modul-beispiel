@@ -10,7 +10,15 @@
 
 ## Installieren
 
-Unter **Verwaltung → Module** das Modul hinzufügen und die Installation beantragen. Das Cockpit startet dabei neu.
+Unter **Verwaltung → Module** **Modul hinzufügen** wählen, Adresse des Repos und Version eingeben, **Paket prüfen**. Nach der
+Prüfung eine Sicherung der Datenbank anlegen, dann **Installation beantragen**. Das Cockpit startet dabei neu.
+
+- **Wer:** Das Paket von `Stefan39` installieren Betriebs-Admin und Betreuer. Eine Kopie aus einem anderen Repo ist eine
+  fremde Quelle: Sie installiert nur ein Betriebs-Admin (auf der Betreiber-Instanz auch der Betreuer), mit dem Häkchen, dass
+  er der Quelle und ihrem Code vertraut, bei jeder Version neu.
+- **Freigabemodus „Rückfrage“** (auch „Automatisch installieren“ zählt so): Der Antrag wird erst installiert, wenn ihn ein
+  Agent freigegeben hat, der Modul-Installationen abholt. Ohne einen solchen Agenten wartet er; dann den Modus unter
+  Verwaltung → Updates auf „Direkt installieren“ stellen und das Paket neu prüfen.
 
 Agenten, Datenbankzugänge von Hand oder Netzfreigaben braucht das Modul nicht.
 

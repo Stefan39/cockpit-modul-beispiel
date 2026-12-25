@@ -1,17 +1,16 @@
 /** Manifest und Paket gegen die Prüfungen des Kerns, die Signatur und das Bündel. Ohne Datenbank. */
-import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { satisfies } from 'semver';
 import { describe, expect, it } from 'vitest';
 import { paketPruefen, type Paket } from '@stefan39/cockpit/installer/paket';
 import { manifestAusText, type ModulManifest } from '@stefan39/cockpit/module/manifest/schema';
 import { buendeln, AUSGABE } from '../scripts/bauen.mjs';
-import { signaturVonHead } from '../scripts/signatur.mjs';
-import { FREMD, fremdesPaket, paketBauen } from './paket.js';
+import { arbeitsbaum, FREMD, fremdesPaket, paketBauen } from './paket.js';
 
 const KERN_VERSION = (JSON.parse(readFileSync('node_modules/@stefan39/cockpit/package.json', 'utf8')) as { version: string }).version;
 const PAKET_JSON = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string; license: string };
-const UNTERSCHRIEBEN = existsSync('cockpit-modul.sig');
 
 function manifest(): ModulManifest {
   const ergebnis = manifestAusText(readFileSync('cockpit-modul.yaml', 'utf8'));
@@ -49,18 +48,20 @@ describe('Paket', () => {
     expect(ergebnis.ok ? 'angenommen' : ergebnis.grund).toBe('angenommen');
   });
 
+  // Ohne die Signaturdatei: Ob sie zum Stand passt, prüft allein `npm run signatur:pruefen` beim Release.
   it('dem vom Herausgeber fehlt ohne Unterschrift nur die Signatur', () => {
-    const ergebnis = pruefen(paketBauen());
-    expect(ergebnis.ok ? 'angenommen' : ergebnis.grund).toBe(UNTERSCHRIEBEN ? 'angenommen' : 'Module mit Code von diesem Herausgeber brauchen eine gültige Signatur.');
+    const roh = arbeitsbaum();
+    roh.delete('cockpit-modul.sig');
+    expect(pruefen(paketBauen(roh))).toEqual({ ok: false, grund: 'Module mit Code von diesem Herausgeber brauchen eine gültige Signatur.' });
   });
 
   it('verlangt Cockpit 2.11', () => {
     expect(pruefen(fremdesPaket(), '2.10.0')).toEqual({ ok: false, grund: expect.stringContaining('braucht Cockpit >=2.11.0') as string });
   });
 
-  // Prüft den Stand von HEAD, wie ihn der Tag ausliefert.
-  it.skipIf(!UNTERSCHRIEBEN)(`cockpit-modul.sig gilt für HEAD${UNTERSCHRIEBEN ? '' : ' (übersprungen: noch nicht unterschrieben)'}`, () => {
-    expect(signaturVonHead()).toBe('gueltig');
+  it('die .gitattributes wandeln nur Text um, keine Binärdateien', () => {
+    const attribute = execFileSync('git', ['check-attr', 'text', 'eol', '--', 'bild.png'], { encoding: 'utf8' });
+    expect(attribute).toBe('bild.png: text: auto\nbild.png: eol: lf\n');
   });
 
   it('die .gitattributes verändern keine Inhalte', () => {

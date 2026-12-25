@@ -59,11 +59,11 @@ async function notizAblegen(db, id, von) {
 }
 
 // src/index.ts
-var HINWEISE = {
-  angelegt: "Die Notiz ist gespeichert.",
-  abgelegt: "Die Notiz ist abgelegt.",
-  schon: "Diese Notiz gibt es nicht, oder sie ist schon abgelegt."
-};
+var HINWEISE = /* @__PURE__ */ new Map([
+  ["angelegt", "Die Notiz ist gespeichert."],
+  ["abgelegt", "Die Notiz ist abgelegt."],
+  ["schon", "Diese Notiz gibt es nicht, oder sie ist schon abgelegt."]
+]);
 var zeitpunkt = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Berlin" });
 async function seite(kern, { hinweis, eingabe, fehler }) {
   const laenge = hoechstlaenge((await kern.einstellungen())["hoechstlaenge"]);
@@ -89,10 +89,10 @@ async function protokollieren(kern, satz) {
   } catch {
   }
 }
-async function angelegtMelden(kern, id, titel) {
+async function angelegtMelden(kern, id) {
   let zusatz = "";
   try {
-    await kern.ereignis("notiz-angelegt", { nummer: Number(id), titel });
+    await kern.ereignis("notiz-angelegt", { nummer: Number(id) });
   } catch {
     zusatz = ", Ereignis nicht gemeldet";
   }
@@ -104,7 +104,7 @@ async function anlegen({ formular, konto }, kern) {
   if (fehler !== void 0) {
     return seite(kern, { eingabe, fehler });
   }
-  await angelegtMelden(kern, await notizAnlegen(kern.db, eingabe, konto.name), eingabe.titel);
+  await angelegtMelden(kern, await notizAnlegen(kern.db, eingabe, konto.name));
   return { art: "weiter", pfad: "/?hinweis=angelegt" };
 }
 async function ablegen({ parameter, konto }, kern) {
@@ -120,7 +120,7 @@ async function ablegen({ parameter, konto }, kern) {
 }
 var index_default = modul({
   routen: [
-    { methode: "GET", pfad: "/", bearbeiten: (anfrage, kern) => seite(kern, { hinweis: HINWEISE[anfrage.abfrage["hinweis"] ?? ""] }) },
+    { methode: "GET", pfad: "/", bearbeiten: (anfrage, kern) => seite(kern, { hinweis: HINWEISE.get(anfrage.abfrage["hinweis"] ?? "") }) },
     { methode: "POST", pfad: "/", recht: "pflegen", bearbeiten: anlegen },
     { methode: "POST", pfad: "/:id/ablegen", recht: "pflegen", bearbeiten: ablegen }
   ]

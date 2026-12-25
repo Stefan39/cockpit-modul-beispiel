@@ -12,7 +12,7 @@ export function hoechstlaenge(wert: unknown): number {
   return Math.min(LAENGE.hoechstens, Math.max(LAENGE.mindestens, Math.floor(wert)));
 }
 
-// Steuerzeichen, Bidi- und unsichtbare Zeichen verstecken oder verdrehen Text, und `ereignis()` nimmt einen Titel damit nicht an.
+// Steuerzeichen, Bidi- und unsichtbare Zeichen verstecken oder verdrehen Text; der Kern lehnt sie in seinem Freitext auch ab.
 // Im mehrzeiligen Text sind Zeilenumbruch und Tabulator erlaubt.
 // eslint-disable-next-line no-control-regex -- genau diese Zeichen sollen abgelehnt werden.
 const VERBOTEN = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B-\u200D\u202A-\u202E\u2066-\u2069\uFEFF]/u;

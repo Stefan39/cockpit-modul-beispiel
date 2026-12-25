@@ -8,6 +8,9 @@ Notizen.
 Titel (bis 120 Zeichen) und Text eingeben, dann **Notiz speichern**. Wie lang der Text sein darf, steht unter dem Feld. Passt
 etwas nicht, sagt die Seite was; Ihre Eingabe bleibt stehen.
 
+Steuerzeichen und unsichtbare Zeichen nimmt das Modul nicht an. Dazu gehören auch die unsichtbaren Verbindungszeichen, aus
+denen zusammengesetzte Emojis bestehen (etwa Familien oder Berufe): Verwenden Sie einfache Emojis.
+
 ## Lesen
 
 Ein Klick auf den Titel öffnet die Detailseite. Zurück zur Seite mit dem Formular kommen Sie über **Notizen** im Menü.

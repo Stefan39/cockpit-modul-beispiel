@@ -112,17 +112,23 @@ describe.skipIf(!testDatenbankUrl)('Seiten (echte Laufzeit und Datenbank)', () =
     expect((await holen(`${BASIS}/stil.css`)).body).toContain('.notizen-zeile');
   });
 
-  it('legt an, meldet Ereignis und Protokoll ohne Inhalt und zeigt den Hinweis', async () => {
+  it('legt an, meldet Ereignis und Protokoll ohne Titel und Text und zeigt den Hinweis', async () => {
     const antwort = await anlegen('Schlüssel', 'Liegt beim Empfang.\r\nZweite Zeile');
     expect(antwort.statusCode).toBe(303);
     expect(antwort.headers.location).toBe(`${BASIS}?hinweis=angelegt`);
 
     const [notiz] = await notizen();
     expect(notiz).toMatchObject({ titel: 'Schlüssel', text: 'Liegt beim Empfang.\nZweite Zeile', erstellt_von: ERIKA.name, geloescht_von: null });
-    expect(await ereignisse()).toContainEqual({ nummer: Number(notiz?.id), titel: 'Schlüssel' });
+    expect(await ereignisse()).toContainEqual({ nummer: Number(notiz?.id) });
     expect(await meldungen()).toEqual([`Notiz ${String(notiz?.id)} angelegt`]);
     expect((await holen(`${BASIS}?hinweis=angelegt`)).body).toContain('Die Notiz ist gespeichert.');
-    expect((await holen(`${BASIS}?hinweis=<b>`)).body).not.toContain('role="status"');
+  });
+
+  it('zeigt nur eigene Hinweise, nichts aus der Adresse', async () => {
+    // Auch Namen, die jedes Objekt erbt, sind kein Hinweis.
+    for (const fremd of ['<b>', 'constructor', '__proto__', 'toString']) {
+      expect((await holen(`${BASIS}?hinweis=${fremd}`)).body, fremd).not.toContain('role="status"');
+    }
   });
 
   it('verlinkt auf die Detailseite des Cockpits, die wie die Liste die Notiz zeigt', async () => {

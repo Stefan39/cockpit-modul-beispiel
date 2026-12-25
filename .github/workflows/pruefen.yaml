@@ -1,6 +1,6 @@
 name: Prüfen
 
-# Nur für PRs und von Hand: Actions-Minuten sind knapp, deshalb ein einziger Job.
+# Nur für PRs und von Hand, ein einziger Job.
 on:
   pull_request:
   workflow_dispatch:
@@ -16,6 +16,7 @@ jobs:
   pruefen:
     name: typecheck, lint, test, bauen, secretscan
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:16-alpine

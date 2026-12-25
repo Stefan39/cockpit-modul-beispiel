@@ -23,6 +23,8 @@ export async function buendeln() {
     target: 'node24',
     charset: 'utf8',
     minify: false,
+    // Sonst stehen bei verlinktem `node_modules` die Pfade der Linkziele in der Datei.
+    preserveSymlinks: true,
     sourcemap: false,
     banner: { js: '// Erzeugt von `npm run bauen` aus src/. Nicht von Hand ändern.' },
     metafile: true,

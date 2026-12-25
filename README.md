@@ -42,10 +42,12 @@ Lesen Sie in dieser Reihenfolge.
   (`it.formular()`).
 - **Ihr Handler weiß nicht, welche Rechte das Konto hat.** Die Seite zeigt das Formular deshalb allen, die das Modul sehen;
   ohne das Recht endet das Absenden in „Diese Seite gibt es nicht.“.
-- **Erst speichern, dann melden.** Scheitert `ereignis()`, bleibt die Notiz, und das Protokoll vermerkt es. Ein Modul hat
-  kein eigenes Log.
-- **Ins Protokoll gehört kein Inhalt:** Es wird nie geändert oder gelöscht. Der Titel wird dagegen mit dem Ereignis
-  gespeichert (`daten.titel`, der einzige Freitext eines Ereignisses).
+- **Erst speichern, dann melden.** Scheitert `ereignis()`, bleibt die Notiz. Den gescheiterten Schreibversuch hält schon das
+  Log des Cockpits fest; das Protokoll vermerkt, welche Notiz es traf. Selbst ins Log schreiben kann ein Modul nicht.
+- **Kein Freitext ohne Not.** Ereignisse sind wie das Protokoll dauerhaft: Sie werden nie geändert oder gelöscht. Deshalb
+  steht im Protokoll kein Inhalt, und das Ereignis trägt nur die Nummer der Notiz, nicht den Titel.
+- **Doppelt gesendet heißt doppelt angelegt.** Die Bestätigung des Kerns gilt zehn Minuten und ist kein Einmal-Token. Ein
+  Modul, das etwas nur einmal tun darf, muss das selbst sicherstellen, etwa über einen eindeutigen Schlüssel.
 - **Grenzen einer Einstellung** setzt der Code durch, `typ: zahl` kennt keine.
 
 ## Entwickeln
@@ -94,31 +96,59 @@ seiner Anwendung auf. Damit das ohne den privaten Schlüssel geht, geben sie das
 
 ## Unterschreiben
 
-Module mit Code aus Repos von `Stefan39` installiert das Cockpit nur mit gültiger Signatur (`cockpit-modul.sig`). Das macht
-der Herausgeber auf seinem Rechner, in einem Checkout des Cockpits, mit absoluten Pfaden:
+**Nur für Repos von `Stefan39`.** Alle anderen unterschreiben nicht, siehe [Eigenes Modul daraus machen](#eigenes-modul-daraus-machen).
+
+Module mit Code aus diesen Repos installiert das Cockpit nur mit gültiger Signatur (`cockpit-modul.sig`). Das macht der
+Herausgeber auf seinem Rechner, in einem Checkout des Cockpits, mit absoluten Pfaden:
 
 ```bash
 npm run cli -- modul-signieren /pfad/cockpit-modul-beispiel --schluessel /pfad/herausgeber.pem
 ```
 
-Unterschrieben wird der Stand von `HEAD`, ohne uncommittete Änderungen. Die Signatur gilt für jede Datei des Repos: Nach
-**jeder** weiteren Änderung ist sie ungültig. Der Test dazu wird dann rot; wer nach einem Release weiterentwickelt,
-entfernt `cockpit-modul.sig` im ersten PR wieder (`git rm`). Der private Schlüssel gehört in kein Repo.
+Unterschrieben wird der Stand von `HEAD`, ohne uncommittete Änderungen. Die Signatur gilt für den Inhalt aller Dateien außer
+ihr selbst: Nach jeder weiteren Änderung ist sie veraltet. Eine veraltete Signatur auf `main` schadet nicht und wird beim
+nächsten Release ersetzt. `npm test` prüft sie deshalb nicht, das tut allein `npm run signatur:pruefen`. Der private
+Schlüssel gehört in kein Repo.
 
 ## Release
 
-1. `version` in `cockpit-modul.yaml` und `package.json` anheben, `npm run bauen`, alle Prüfungen, mergen.
-2. Auf dem gemergten Stand unterschreiben und `cockpit-modul.sig` committen.
-3. `npm run signatur:pruefen`.
-4. Tag `v<version>` auf diesen Commit setzen und veröffentlichen.
+1. Im Release-PR `version` in `cockpit-modul.yaml` und `package.json` anheben, `npm run bauen`, alle Prüfungen.
+2. **Nur für Repos von `Stefan39`:** nach der letzten inhaltlichen Änderung auf dem Branch des PRs unterschreiben und
+   `cockpit-modul.sig` als letzten Commit dazunehmen.
+3. **Nur für Repos von `Stefan39`:** Den PR mit einem Merge-Commit mergen, ohne weitere Änderungen. `main` darf dem Branch
+   dabei nicht voraus sein, sonst kommt anderer Inhalt dazu: dann erst `main` in den Branch holen und neu unterschreiben.
+   Weil der Inhalt derselbe ist, gilt die Signatur auch für den Merge-Commit. Prüfen Sie das auf dem aktualisierten `main`
+   mit `npm run signatur:pruefen`.
+4. Den Tag `v<version>` auf genau den Commit setzen, den Sie geprüft haben, und veröffentlichen. Dazwischen darf nichts
+   weiter gemergt werden.
 
 Migrationen müssen zur vorigen Version passen: Während der Installation arbeitet der alte Code schon mit den neuen Tabellen.
 
 ## Eigenes Modul daraus machen
 
-Ändern Sie `kennung`, Name, Schema, `quelle` und `herausgeber`. Ein Repo, das nicht `Stefan39` gehört, ist für eine Instanz
-„fremd“: Der Server muss es erlauben (`COCKPIT_FREMDER_CODE=besitzer/repo` bei `cockpit` und `cockpit-installer`), eine
-Signatur braucht es dann nicht, und eine fremde `cockpit-modul.sig` darf nicht im Paket liegen.
+Ein Repo, das nicht `Stefan39` gehört, ist für eine Instanz eine **fremde Quelle**:
+
+1. **`cockpit-modul.sig` löschen und nicht unterschreiben.** Der Kern lehnt jede Signatur ab, die nicht vom Herausgeber des
+   Cockpits stammt, auch Ihre eigene.
+2. Als öffentliches Repo auf github.com veröffentlichen und den Tag `v<version>` setzen.
+3. Der Server muss das Repo erlauben: `COCKPIT_FREMDER_CODE=besitzer/repo` bei `cockpit` **und** `cockpit-installer`.
+4. Installieren kann es nur ein Betriebs-Admin (auf der Betreiber-Instanz auch der Betreuer). Die Zustimmung zur fremden
+   Quelle und ihrem Code gilt für eine Version: Bei jedem Update wird neu entschieden.
+
+Umbenennen (`notizen` und „Notizen“ durch Ihre Namen ersetzen):
+
+| Wo | Was |
+| --- | --- |
+| `cockpit-modul.yaml` | `kennung`, `name`, `herausgeber`, `quelle`, `gruppe`, `menue` (`kennung`, `text`, `pfad`), Rechte- und Ereignisnamen; unter `ansicht`: `kennung`, `menuename`, `view`, `fach.schema` |
+| `sql/notizen/`, `sql/views/v_modul_notizen.sql` | Ordner- und Dateiname (Dateiname = View-Name) |
+| alles SQL und `src/speicher.ts` | der Name des Schemas |
+| `sql/rechte.sql` | die Rolle `notizen_code` (`<schema>_code`) |
+| `code/ansichten/liste.eta` | der feste Link `/module/notizen/<%= notiz.id %>` |
+| `test/paket.ts` | `QUELLE`, `FREMD` und das Ersetzen in `fremdesPaket()` |
+| `test/` | alle Namen, Rollen, Pfade und erwarteten Texte |
+| `package.json` | `name`, `description`, `repository`, `homepage`, `bugs` |
+
+Danach `npm run bauen`.
 
 ## Lizenz
 
