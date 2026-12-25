@@ -1,0 +1,2 @@
+# Signing and the committed bundle depend on byte-identical files: LF everywhere, no export-subst, no filters.
+* text=auto eol=lf

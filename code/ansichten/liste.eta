@@ -1,0 +1,51 @@
+<%/*
+  Die Seite „Notizen“ (`src/index.ts`). `<%= %>` maskiert alles; die Klassen kommen aus dem Stylesheet des Cockpits,
+  nur die `notizen-`-Klassen aus `code/stil.css`. Vom Kern: `it.pfad()` und `it.formular()`.
+*/%>
+<div class="seite-schmal">
+  <% if (it.hinweis) { %>
+  <div class="hinweis hinweis-ok" role="status"><p><%= it.hinweis %></p></div>
+  <% } %>
+  <% if (it.fehler.titel || it.fehler.text) { %>
+  <div class="hinweis hinweis-fehler" role="alert"><p>Die Notiz ist noch nicht gespeichert. Bitte prüfen Sie Ihre Eingabe.</p></div>
+  <% } %>
+
+  <form method="post" action="<%= it.pfad('/') %>" class="formular-karte formular">
+    <%~ it.formular('/') %>
+    <div class="feld">
+      <label for="titel">Titel</label>
+      <input id="titel" name="titel" type="text" class="eingabe" maxlength="<%= it.titelHoechstens %>" required value="<%= it.eingabe.titel %>"<% if (it.fehler.titel) { %> aria-invalid="true" aria-describedby="titel-fehler"<% } %>>
+      <% if (it.fehler.titel) { %><p class="feld-fehler" id="titel-fehler"><%= it.fehler.titel %></p><% } %>
+    </div>
+    <div class="feld">
+      <label for="text">Notiz</label>
+      <textarea id="text" name="text" rows="5" class="eingabe" required aria-describedby="text-hilfe<% if (it.fehler.text) { %> text-fehler<% } %>"<% if (it.fehler.text) { %> aria-invalid="true"<% } %>><%= it.eingabe.text %></textarea>
+      <p class="hilfe" id="text-hilfe">Höchstens <%= it.laenge %> Zeichen.</p>
+      <% if (it.fehler.text) { %><p class="feld-fehler" id="text-fehler"><%= it.fehler.text %></p><% } %>
+    </div>
+    <button type="submit" class="knopf knopf-primaer">Notiz speichern</button>
+    <p class="notizen-leise">Zum Speichern und Ablegen brauchen Sie das Recht „Notizen pflegen“.</p>
+  </form>
+
+  <% if (it.notizen.length === 0) { %>
+  <p class="notizen-leise">Noch keine Notizen.</p>
+  <% } else { %>
+  <ul class="liste">
+    <% for (const notiz of it.notizen) { %>
+    <li class="notizen-zeile">
+      <%/* Die Detailseite zeigt das Cockpit selbst, aus der View des Moduls. */%>
+      <a class="abschnitt-link notizen-titel" href="/module/notizen/<%= notiz.id %>"><%= notiz.titel %></a>
+      <p class="langtext-text"><%= notiz.text %></p>
+      <p class="notizen-leise"><%= notiz.erstellt_von %> · <%= notiz.am %></p>
+      <form method="post" action="<%= it.pfad(`/${notiz.id}/ablegen`) %>">
+        <%~ it.formular(`/${notiz.id}/ablegen`) %>
+        <button type="submit" class="knopf knopf-sekundaer" aria-label="Ablegen: <%= notiz.titel %>">Ablegen</button>
+      </form>
+    </li>
+    <% } %>
+  </ul>
+  <% if (it.gekuerzt) { %>
+  <p class="notizen-leise">Gezeigt werden die <%= it.notizen.length %> neuesten Notizen.</p>
+  <% } %>
+  <% } %>
+</div>
